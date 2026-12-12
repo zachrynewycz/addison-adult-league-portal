@@ -1,21 +1,30 @@
-"use client";
-import StandingToolbar from "../components/AdminToolbar/StandingToolbar";
-import DivisionGroupSelection from "../components/DivisionGroupSelection/DivisonGroupSelection";
-import StandingTable from "./StandingTable/StandingTable";
+import type { Metadata } from "next";
+import { PageHeader, Card } from "@/components/shared/page-header";
+import { StandingsTable } from "@/components/standings/standings-table";
+import { StandingsToolbar } from "@/components/standings/standings-toolbar";
+import { ModalHost } from "@/components/shared/modal-host";
+import { getSchedule, getStandings, recentForm } from "@/lib/data";
+import { MAX_TEAMS_PER_DIVISION, parseDivision, PLAYOFF_SPOTS } from "@/lib/constants";
 
-function StandingsPage() {
-    return (
-        <main className="px-4 md:px-6 xl:px-0 py-10 mx-auto max-w-6xl">
-            <h1 className="font-calibre_semi_bold text-xl mb-5">Adult League Standings</h1>
+export const metadata: Metadata = { title: "Standings · Addison Adult League" };
 
-            <div className="flex justify-between">
-                <DivisionGroupSelection />
-                <StandingToolbar />
-            </div>
+export default async function StandingsPage({ searchParams }: PageProps<"/standings">) {
+  const division = parseDivision((await searchParams).division);
+  const [teams, games] = await Promise.all([getStandings(division), getSchedule(division)]);
 
-            <StandingTable />
-        </main>
-    );
+  return (
+    <>
+      <PageHeader
+        title="League Standings"
+        path="/standings"
+        division={division}
+        meta={`Top ${PLAYOFF_SPOTS} qualify for playoffs · ${teams.length} of ${MAX_TEAMS_PER_DIVISION} demo teams`}
+        actions={<StandingsToolbar division={division} teamCount={teams.length} />}
+      />
+      <Card>
+        <StandingsTable teams={teams} form={recentForm(games)} />
+      </Card>
+      <ModalHost division={division} />
+    </>
+  );
 }
-
-export default StandingsPage;

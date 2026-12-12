@@ -1,24 +1,32 @@
-"use client";
-import DivisionGroupSelection from "../components/DivisionGroupSelection/DivisonGroupSelection";
-import GoogleSheetFrame from "./GoogleSheetFrame";
-import EditBracketButton from "./EditBracketButton";
-import { useAppSelector } from "../redux/hooks";
+import type { Metadata } from "next";
+import { PageHeader, Card } from "@/components/shared/page-header";
+import { ShareButton } from "./share-button";
+import { parseDivision, PLAYOFF_SHEETS } from "@/lib/constants";
 
-function PlayoffsPage() {
-    const { divisionNumber } = useAppSelector((state) => state.division);
+export const metadata: Metadata = { title: "Playoffs · Addison Adult League" };
 
-    return (
-        <main className="px-4 md:px-6 xl:px-0 py-10 mx-auto max-w-6xl">
-            <h1 className="font-calibre_semi_bold text-xl mb-5">D{divisionNumber} Playoff Bracket</h1>
+export default async function PlayoffsPage({ searchParams }: PageProps<"/playoffs">) {
+  const division = parseDivision((await searchParams).division);
 
-            <div className="flex justify-between">
-                <DivisionGroupSelection />
-                <EditBracketButton division={divisionNumber} />
-            </div>
-
-            <GoogleSheetFrame division={divisionNumber} />
-        </main>
-    );
+  return (
+    <>
+      <PageHeader
+        title="Playoff Bracket"
+        path="/playoffs"
+        division={division}
+        meta="Bracket from the league’s Google Sheet"
+        actions={<ShareButton />}
+      />
+      <Card>
+        <iframe
+          key={division}
+          src={PLAYOFF_SHEETS[division]}
+          title={`Division ${division} playoff bracket`}
+          loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-popups"
+          className="block h-180 w-full"
+        />
+      </Card>
+    </>
+  );
 }
-
-export default PlayoffsPage;
